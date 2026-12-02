@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gbzz2004.github.io/rubbertap-app/sitemap.xml

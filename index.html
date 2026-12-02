@@ -93,6 +93,40 @@ section{padding-block:clamp(72px,10vw,120px)}
 .keyrow{display:flex;gap:22px;margin-top:14px;font-size:14px;color:var(--soft);flex-wrap:wrap}
 .keyrow i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
 
+/* weather */
+.wxgrid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:44px;align-items:center}
+.skies{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.sky-btn{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:transparent;border:0;border-radius:12px;padding:10px 14px;transition:background-color .35s var(--ease)}
+.sky-btn svg{width:36px;height:36px}
+.sky-btn small{display:block;color:var(--soft);font-size:14px}
+.sky-btn:hover,.sky-btn[aria-pressed=true]{background:var(--card)}
+.sky-btn[aria-pressed=true] b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.skybox{position:relative;border-radius:26px;overflow:hidden;color:#fff;padding:26px;min-height:380px;isolation:isolate}
+.skybox .bg{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .9s var(--ease)}
+.skybox .bg.on{opacity:1}
+.bg.dry{background:linear-gradient(160deg,#2c6d96 0%,#6aa8c8 60%,#c9dfc3 100%)}
+.bg.rain{background:linear-gradient(160deg,#36424f 0%,#5b6b7a 60%,#7e8d86 100%)}
+.bg.storm{background:linear-gradient(160deg,#1c2028 0%,#3a3448 60%,#5a4f5f 100%)}
+.now{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.now b{font:600 52px "Familjen Grotesk",sans-serif;letter-spacing:-.02em;line-height:1}
+.now p{color:rgba(255,255,255,.85);font-size:15px;margin-top:6px}
+.notif{background:rgba(255,255,255,.94);color:#1b2420;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;max-width:300px;font-size:14px;transform:translateY(-10px);opacity:0;transition:transform .5s var(--ease),opacity .5s var(--ease)}
+.notif.show{transform:none;opacity:1}
+.notif img{width:30px;height:30px;border-radius:8px}
+.notif b{display:block;font-size:14.5px}
+.hours{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:26px;position:relative}
+.band{position:absolute;left:0;top:-8px;height:calc(100% + 16px);width:calc((100% - 44px) / 12 * 8 + 28px);border:1.5px dashed rgba(255,255,255,.55);border-radius:12px;pointer-events:none}
+.band span{position:absolute;top:-24px;left:8px;font-size:12.5px;color:rgba(255,255,255,.9)}
+.hr{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.85)}
+.bar{width:100%;max-width:22px;height:90px;background:rgba(255,255,255,.14);border-radius:7px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,255,255,.85);border-radius:7px;transition:height .7s var(--ease)}
+.bar i.hi{background:#9fd3ff}
+.bar i.storm{background:#f3c76b}
+.hr em{font-style:normal;font-size:11.5px}
+.advice{margin-top:22px;background:rgba(0,0,0,.18);border-radius:16px;padding:14px 16px}
+.advice b{font-family:"Familjen Grotesk",sans-serif;font-size:19px}
+.advice p{color:rgba(255,255,255,.88);font-size:15px}
+
 /* forecast */
 .fc{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:44px;align-items:center}
 .methods{display:flex;flex-direction:column;gap:6px}
@@ -148,7 +182,9 @@ details[open] .ans{animation:swap .45s var(--ease)}
 footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line)}
 
 @media (max-width:860px){
-  .stage,.head,.fc,.mapbox,.get,.qa{grid-template-columns:minmax(0,1fr)}
+  .stage,.head,.fc,.mapbox,.get,.qa,.wxgrid{grid-template-columns:minmax(0,1fr)}
+  .hours{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:14px}.band{display:none}
+  .now{flex-direction:column}.notif{max-width:none}
   .top nav{display:none}
   .stage{min-height:auto;padding-top:10px}
   .tree{width:min(340px,100%)}
@@ -165,7 +201,7 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
 <div class="open">
   <div class="wrap top">
     <a class="brand" href="#"><img src="icon.png" alt="">RubberTap</a>
-    <nav><a href="#cycle">The cycle</a><a href="#forecast">Forecast</a><a href="#map">Farm map</a><a href="#get">Download</a></nav>
+    <nav><a href="#cycle">The cycle</a><a href="#weather">Weather</a><a href="#forecast">Forecast</a><a href="#map">Farm map</a><a href="#get">Download</a></nav>
   </div>
   <div class="wrap stage">
     <div>
@@ -221,6 +257,26 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
   <div class="days" id="days" role="group" aria-label="Days of the cycle"></div>
   <div class="dayinfo" id="dayinfo" aria-live="polite"></div>
   <div class="keyrow"><span><i style="background:var(--sap)"></i>Block A</span><span><i style="background:var(--cup)"></i>Block B</span><span>The small corner dot marks weigh day</span><span>Sample plan for illustration</span></div>
+</section>
+
+<section id="weather" class="wrap">
+  <div class="head">
+    <h2>Read the sky before the knife.</h2>
+    <p>Rain thins the latex and washes the cups, so the morning decides the harvest. The app reads the hourly forecast, gives advice for the 4 to 11 AM tapping window, and alerts the phone when rain is coming. Pick a morning.</p>
+  </div>
+  <div class="wxgrid">
+    <div class="skies" id="skies" role="group" aria-label="Choose a morning"></div>
+    <div class="skybox" aria-live="polite">
+      <div class="bg dry on"></div><div class="bg rain"></div><div class="bg storm"></div>
+      <div class="now">
+        <div><b id="temp">26°</b><p id="nowtxt">Clear sky at the farm</p></div>
+        <div class="notif" id="notif"><img src="icon.png" alt=""><div><b id="ntitle"></b><span id="nbody"></span></div></div>
+      </div>
+      <div class="hours" id="hours"><div class="band"><span>Tapping window</span></div></div>
+      <div class="advice"><b id="adv"></b><p id="advp"></p></div>
+    </div>
+  </div>
+  <p class="fine" style="margin-top:14px">Example mornings. In the app the forecast comes from Open-Meteo for the farm's location, and alerts follow the same rules: storms, rain now, a 60% or higher chance, or 30% during the day, never repeated within 3 hours.</p>
 </section>
 
 <section id="forecast" class="wrap">
@@ -397,6 +453,56 @@ daysEl.addEventListener("keydown", e => {
     pickDay(n + 1); daysEl.children[n].focus();
   }
 });
+
+// ---------- weather: the tapping morning (example mornings) ----------
+const hoursLbl = ["4 AM","5","6","7","8","9","10","11","12 PM","1","2","3"];
+const skyIcon = {
+  dry:'<svg viewBox="0 0 48 48" fill="none" stroke="#c78a2e" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="9"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/></svg>',
+  rain:icons.rain.replace('class="wx"', ''),
+  storm:'<svg viewBox="0 0 48 48" fill="none" stroke="#6b5a86" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 28a8 8 0 1 1 1.5-15.9A11 11 0 0 1 37 14a7 7 0 0 1-1 14"/><path d="M25 24l-5 9h7l-4 9"/></svg>'};
+const mornings = [
+  {k:"dry", name:"A dry morning", sub:"Clear until afternoon", temp:"26°", now:"Clear sky at the farm",
+   chance:[5,5,5,5,10,10,10,15,15,20,25,20], adv:"Good for tapping this morning", advp:"Dry from 4 to 11 AM. No rain expected in the next 12 hours.", alert:null},
+  {k:"rain", name:"Rain after 9 AM", sub:"Showers move in mid-morning", temp:"25°", now:"Cloudy, rain on the way",
+   chance:[10,10,15,20,40,65,80,85,70,50,40,30], adv:"Tap early, finish by 9 AM", advp:"Dry until about 9 AM, then rain. Cover the cups before it starts.",
+   alert:["Rain is coming around 9 AM","About a 65% chance. Try to finish collecting before then and have the cup covers ready."]},
+  {k:"storm", name:"A thunderstorm", sub:"Storm expected after noon", temp:"27°", now:"Hot and humid, storm building",
+   chance:[10,10,10,15,20,30,40,55,75,90,80,60], storm:9, adv:"Tap early, stay out after noon", advp:"Dry until late morning. Do not tap during the storm.",
+   alert:["Thunderstorm expected around 1 PM","Finish work early and stay out of the plantation while it passes."]},
+];
+const hoursEl = $("#hours");
+hoursLbl.forEach((h, i) => {
+  const d = document.createElement("div"); d.className = "hr";
+  d.innerHTML = `<div class="bar"><i></i></div><em></em><span>${h}</span>`;
+  hoursEl.appendChild(d);
+});
+const skiesEl = $("#skies");
+mornings.forEach((m, i) => {
+  const b = document.createElement("button"); b.className = "sky-btn"; b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `${skyIcon[m.k]}<span><b>${m.name}</b><small>${m.sub}</small></span>`;
+  b.addEventListener("click", () => pickSky(i));
+  skiesEl.appendChild(b);
+});
+const notif = $("#notif");
+function pickSky(i) {
+  const m = mornings[i];
+  [...skiesEl.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+  document.querySelectorAll(".skybox .bg").forEach(bg => bg.classList.toggle("on", bg.classList.contains(m.k)));
+  [...hoursEl.querySelectorAll(".hr")].forEach((h, j) => {
+    const bar = h.querySelector("i"), c = m.chance[j];
+    bar.style.height = c + "%";
+    bar.className = m.storm === j ? "storm" : (c >= 60 ? "hi" : "");
+    h.querySelector("em").textContent = m.storm === j ? "storm" : c + "%";
+  });
+  $("#temp").textContent = m.temp; $("#nowtxt").textContent = m.now;
+  $("#adv").textContent = m.adv; $("#advp").textContent = m.advp;
+  notif.classList.remove("show");
+  if (m.alert) setTimeout(() => {
+    $("#ntitle").textContent = m.alert[0]; $("#nbody").textContent = m.alert[1];
+    notif.classList.add("show");
+  }, reduce ? 0 : 350);
+}
+pickSky(1);
 
 // ---------- forecast comparison (sample numbers) ----------
 const real = [38, 55, 58, 56, 58, 56, 80, 61, 71, 70, 57, 59];

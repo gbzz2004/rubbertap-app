@@ -16,6 +16,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.gsap)document.documentElement.classList.remove("js")},2500)</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"RubberTap",
  "operatingSystem":"Android 7.0 or newer","applicationCategory":"BusinessApplication",
@@ -33,6 +36,7 @@
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{background:var(--canopy);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2{text-wrap:balance}
 h1,h2,h3{font-family:"Familjen Grotesk","Work Sans",sans-serif;font-weight:600;letter-spacing:-.015em;line-height:1.08}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -44,12 +48,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- opening: the tapped tree ---------- */
 .open{background:var(--bark);color:var(--latex);position:relative;overflow:hidden}
-.open::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 78% 40%,rgba(64,138,113,.22),transparent 70%);pointer-events:none}
+.glow{position:absolute;inset:-10%;background:radial-gradient(50% 60% at 78% 42%,rgba(64,138,113,.26),transparent 70%);pointer-events:none}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+.w>span{display:inline-block}
+@media (prefers-reduced-motion:no-preference){.js .in{opacity:0}}
+.dock{position:fixed;inset:0 0 auto;z-index:20;background:rgba(42,33,28,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:var(--latex);transform:translateY(-105%);transition:transform .5s var(--ease);border-bottom:1px solid rgba(250,250,246,.08)}
+.dock.show{transform:none}
+.dock .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;height:64px}
+.dock .brand{font-size:18px}.dock .brand img{width:28px;height:28px;border-radius:8px}
+.dock nav{display:flex;gap:24px;font-size:15px;margin-left:auto}
+.dock nav a{text-decoration:none;color:#cbbfb5;transition:color .3s}.dock nav a:hover{color:var(--latex)}
+.btn.sm{min-height:44px;padding:0 18px;border-radius:12px;font-size:15px}
+section[id]{scroll-margin-top:72px}
 .top{display:flex;align-items:center;justify-content:space-between;padding-block:22px;position:relative;z-index:2}
 .brand{display:flex;align-items:center;gap:10px;font:600 21px "Familjen Grotesk",sans-serif;text-decoration:none}
 .brand img{width:34px;height:34px;border-radius:9px}
 .top nav{display:flex;gap:26px;font-size:15px}
 .top nav a{text-decoration:none;color:#cbbfb5;transition:color .3s}
+.top .btn.sm{display:none}
 .top nav a:hover{color:var(--latex)}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:30px;min-height:min(84svh,760px);padding-bottom:40px;position:relative;z-index:1}
 .stage h1{font-size:clamp(42px,6.4vw,82px);max-width:9.5em}
@@ -66,8 +82,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .drop{opacity:0}
 
 /* ---------- sections ---------- */
-section{padding-block:clamp(72px,10vw,120px)}
-.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end;margin-bottom:44px}
+section{padding-block:clamp(48px,7vw,96px)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:clamp(28px,4vw,44px)}
 .head h2{font-size:clamp(32px,4.2vw,52px)}
 .head p{color:var(--soft);max-width:34em}
 
@@ -94,11 +110,14 @@ section{padding-block:clamp(72px,10vw,120px)}
 .keyrow i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
 
 /* weather */
-.wxgrid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:44px;align-items:center}
-.skies{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.wxgrid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:44px;align-items:start}
+.wxnote{max-width:62em;margin-top:14px}
+.peak{display:none;margin-top:12px;font-size:14px;color:rgba(255,255,255,.9)}
+.skies{display:flex;flex-direction:column;gap:6px;margin-top:24px}
 .sky-btn{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:transparent;border:0;border-radius:12px;padding:10px 14px;transition:background-color .35s var(--ease)}
 .sky-btn svg{width:36px;height:36px}
 .sky-btn small{display:block;color:var(--soft);font-size:14px}
+.sky-btn .short{display:none}
 .sky-btn:hover,.sky-btn[aria-pressed=true]{background:var(--card)}
 .sky-btn[aria-pressed=true] b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .skybox{position:relative;border-radius:26px;overflow:hidden;color:#fff;padding:26px;min-height:380px;isolation:isolate}
@@ -136,7 +155,7 @@ section{padding-block:clamp(72px,10vw,120px)}
 .m em{font-style:normal;color:var(--soft);font-size:14px}
 .m[aria-pressed=true] b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 .chart{background:var(--card);border-radius:22px;padding:22px}
-.chart svg{width:100%;height:auto;display:block}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
 #mline{transition:opacity .3s var(--ease)}
 .say{margin-top:14px;font-size:16px}
 .say b{font-family:"Familjen Grotesk",sans-serif}
@@ -147,6 +166,7 @@ section{padding-block:clamp(72px,10vw,120px)}
 .scene{perspective:1100px;padding:10px}
 .land{transform:rotateX(38deg) rotateZ(-8deg);transform-style:preserve-3d;transition:transform .8s var(--ease);border-radius:26px;background:#20402f;box-shadow:0 40px 60px -30px rgba(0,0,0,.45)}
 .land svg{width:100%;height:auto;display:block;border-radius:26px}
+.gs .land{transition:none}
 .blk{cursor:pointer;transition:transform .5s var(--ease),filter .5s var(--ease)}
 .blk:hover,.blk.on{transform:translateY(-10px);filter:drop-shadow(0 14px 10px rgba(0,0,0,.45))}
 .blkinfo h3{font-size:30px;margin-bottom:6px}
@@ -179,17 +199,52 @@ details[open] summary span::after{transform:rotate(0)}
 .ans p{color:var(--soft);padding-bottom:20px;max-width:38em}
 details[open] .ans{animation:swap .45s var(--ease)}
 
-footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line)}
+footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 @media (max-width:860px){
   .stage,.head,.fc,.mapbox,.get,.qa,.wxgrid{grid-template-columns:minmax(0,1fr)}
-  .hours{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:14px}.band{display:none}
-  .now{flex-direction:column}.notif{max-width:none}
-  .top nav{display:none}
-  .stage{min-height:auto;padding-top:10px}
-  .tree{width:min(340px,100%)}
+  .head{gap:14px}
+  .top nav,.dock nav{display:none}
+  .top .btn.sm{display:inline-flex}
+  .stage{min-height:auto;padding-top:12px;gap:12px}
+  .stage p{font-size:17px;margin:16px 0 26px}
+  .tree{width:min(220px,64%)}
+  .readout{margin-top:-24px}
+  .readout b{font-size:32px}
   .days{grid-template-columns:repeat(8,minmax(0,1fr))}
-  .dayinfo{grid-template-columns:auto minmax(0,1fr)}.kg{grid-column:1/-1;text-align:left}
+  .day{border-radius:10px}
+  .dayinfo{grid-template-columns:auto minmax(0,1fr);gap:8px 16px;padding:18px}
+  .dayinfo .wx{width:44px;height:44px}
+  .dayinfo h3{font-size:20px}
+  .kg{grid-column:1/-1;text-align:left;font-size:28px}
+  .keyrow{gap:6px 18px}
+  .skies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:0}
+  .sky-btn{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:6px;padding:12px 6px;background:var(--card);min-height:96px}
+  .sky-btn small,.sky-btn .long{display:none}
+  .sky-btn .short{display:inline}
+  .sky-btn b{font-size:15px;line-height:1.25}
+  .sky-btn[aria-pressed=true]{background:var(--leaf);color:#fff}
+  .sky-btn[aria-pressed=true] b{text-decoration:none}
+  .skybox{padding:20px;min-height:0;border-radius:22px}
+  .now{flex-direction:column}.notif{max-width:none}
+  #temp{font-size:44px}
+  .hours{margin-top:34px}
+  .bar{height:72px;border-radius:5px}.bar i{border-radius:5px}
+  .hr em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .hr:nth-child(odd) span{visibility:hidden}
+  .hr span{white-space:nowrap;font-size:11.5px}
+  .peak{display:block}
+  .fc{gap:20px}
+  .chart{order:-1;padding:16px 14px}
+  .m{padding:10px 12px}
+  .m b{font-size:16px}
+  .methods{gap:2px}
+  .mapbox{gap:12px}
+  .scene{padding:0 4%}
+  .land text{font-size:24px}
+  .get .btn{width:100%}
+  .qa{gap:12px}
+  summary{font-size:17px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition-duration:.01ms!important;animation:none!important;scroll-behavior:auto!important}
@@ -198,22 +253,32 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
 </head>
 <body>
 
-<div class="open">
-  <div class="wrap top">
+<div class="dock" id="dock" aria-hidden="true">
+  <div class="wrap">
+    <a class="brand" href="#" tabindex="-1"><img src="icon.png" alt="">RubberTap</a>
+    <nav><a href="#cycle" tabindex="-1">The cycle</a><a href="#weather" tabindex="-1">Weather</a><a href="#forecast" tabindex="-1">Forecast</a><a href="#map" tabindex="-1">Farm map</a></nav>
+    <a class="btn sm dl-link" href="https://aettvojcgrpqrvwlrure.supabase.co/storage/v1/object/public/releases/RubberTap-1.0.14-arm64.apk" tabindex="-1">Download</a>
+  </div>
+</div>
+
+<div class="open" id="top">
+  <div class="glow" id="glow"></div>
+  <div class="wrap top in">
     <a class="brand" href="#"><img src="icon.png" alt="">RubberTap</a>
     <nav><a href="#cycle">The cycle</a><a href="#weather">Weather</a><a href="#forecast">Forecast</a><a href="#map">Farm map</a><a href="#get">Download</a></nav>
+    <a class="btn sm" href="#get">Download</a>
   </div>
   <div class="wrap stage">
-    <div>
-      <h1>Know the harvest before the 15th.</h1>
-      <p>RubberTap keeps each block's harvest, forecasts the next 15-day cycle with machine learning, and tells you which block to tap tomorrow.</p>
-      <a class="btn dl-link" href="https://aettvojcgrpqrvwlrure.supabase.co/storage/v1/object/public/releases/RubberTap-1.0.14-arm64.apk">
+    <div class="copy">
+      <h1 id="h1">Know the harvest before the 15th.</h1>
+      <p class="in">RubberTap keeps each block's harvest, forecasts the next 15-day cycle with machine learning, and tells you which block to tap tomorrow.</p>
+      <a class="btn dl-link in" href="https://aettvojcgrpqrvwlrure.supabase.co/storage/v1/object/public/releases/RubberTap-1.0.14-arm64.apk">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
         Download for Android</a>
-      <div class="meta"><span class="ver">Version 1.0.14</span>, free, for Android 7.0 or newer</div>
+      <div class="meta in"><span class="ver">Version 1.0.14</span>, free, for Android 7.0 or newer</div>
     </div>
 
-    <div class="tree">
+    <div class="tree in" id="treebox">
       <svg id="tree" viewBox="0 0 400 520" role="button" tabindex="0" aria-label="Tap the tree to fill the cup again">
         <defs>
           <linearGradient id="trunk" x1="0" x2="1">
@@ -273,10 +338,11 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
         <div class="notif" id="notif"><img src="icon.png" alt=""><div><b id="ntitle"></b><span id="nbody"></span></div></div>
       </div>
       <div class="hours" id="hours"><div class="band"><span>Tapping window</span></div></div>
+      <p class="peak" id="peak"></p>
       <div class="advice"><b id="adv"></b><p id="advp"></p></div>
     </div>
   </div>
-  <p class="fine" style="margin-top:14px">Example mornings. In the app the forecast comes from Open-Meteo for the farm's location, and alerts follow the same rules: storms, rain now, a 60% or higher chance, or 30% during the day, never repeated within 3 hours.</p>
+  <p class="fine wxnote">Example mornings. In the app the forecast comes from Open-Meteo for the farm's location, and alerts follow the same rules: storms, rain now, a 60% or higher chance, or 30% during the day, never repeated within 3 hours.</p>
 </section>
 
 <section id="forecast" class="wrap">
@@ -362,7 +428,7 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
 <footer class="wrap"><span>RubberTap is a university thesis project on rubber yield forecasting, GIS and machine learning.</span><span>Weather data by Open-Meteo</span></footer>
 
 <script>
-{
+document.addEventListener("DOMContentLoaded", () => {
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = s => document.querySelector(s);
 
@@ -412,7 +478,8 @@ async function tap() {
 const tree = $("#tree");
 tree.addEventListener("click", tap);
 tree.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } });
-setTimeout(tap, 400);
+const hasGsap = !!(window.gsap && window.ScrollTrigger) && !reduce;
+if (!hasGsap) { document.documentElement.classList.remove("js"); setTimeout(tap, 400); }
 
 // ---------- the 15-day cycle (sample plan) ----------
 const weather = ["sun","sun","cloud","rain","sun","cloud","sun","sun","rain","cloud","sun","sun","cloud","sun","sun"];
@@ -461,12 +528,12 @@ const skyIcon = {
   rain:icons.rain.replace('class="wx"', ''),
   storm:'<svg viewBox="0 0 48 48" fill="none" stroke="#6b5a86" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 28a8 8 0 1 1 1.5-15.9A11 11 0 0 1 37 14a7 7 0 0 1-1 14"/><path d="M25 24l-5 9h7l-4 9"/></svg>'};
 const mornings = [
-  {k:"dry", name:"A dry morning", sub:"Clear until afternoon", temp:"26°", now:"Clear sky at the farm",
+  {k:"dry", short:"Dry morning", name:"A dry morning", sub:"Clear until afternoon", temp:"26°", now:"Clear sky at the farm",
    chance:[5,5,5,5,10,10,10,15,15,20,25,20], adv:"Good for tapping this morning", advp:"Dry from 4 to 11 AM. No rain expected in the next 12 hours.", alert:null},
-  {k:"rain", name:"Rain after 9 AM", sub:"Showers move in mid-morning", temp:"25°", now:"Cloudy, rain on the way",
+  {k:"rain", short:"Rain at 9 AM", name:"Rain after 9 AM", sub:"Showers move in mid-morning", temp:"25°", now:"Cloudy, rain on the way",
    chance:[10,10,15,20,40,65,80,85,70,50,40,30], adv:"Tap early, finish by 9 AM", advp:"Dry until about 9 AM, then rain. Cover the cups before it starts.",
    alert:["Rain is coming around 9 AM","About a 65% chance. Try to finish collecting before then and have the cup covers ready."]},
-  {k:"storm", name:"A thunderstorm", sub:"Storm expected after noon", temp:"27°", now:"Hot and humid, storm building",
+  {k:"storm", short:"Storm", name:"A thunderstorm", sub:"Storm expected after noon", temp:"27°", now:"Hot and humid, storm building",
    chance:[10,10,10,15,20,30,40,55,75,90,80,60], storm:9, adv:"Tap early, stay out after noon", advp:"Dry until late morning. Do not tap during the storm.",
    alert:["Thunderstorm expected around 1 PM","Finish work early and stay out of the plantation while it passes."]},
 ];
@@ -479,25 +546,29 @@ hoursLbl.forEach((h, i) => {
 const skiesEl = $("#skies");
 mornings.forEach((m, i) => {
   const b = document.createElement("button"); b.className = "sky-btn"; b.setAttribute("aria-pressed", "false");
-  b.innerHTML = `${skyIcon[m.k]}<span><b>${m.name}</b><small>${m.sub}</small></span>`;
+  b.innerHTML = `${skyIcon[m.k]}<span><b><span class="long">${m.name}</span><span class="short">${m.short}</span></b><small>${m.sub}</small></span>`;
   b.addEventListener("click", () => pickSky(i));
   skiesEl.appendChild(b);
 });
 const notif = $("#notif");
+let wxSeen = !hasGsap, skyNow = 1;
 function pickSky(i) {
-  const m = mornings[i];
+  const m = mornings[i]; skyNow = i;
   [...skiesEl.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
   document.querySelectorAll(".skybox .bg").forEach(bg => bg.classList.toggle("on", bg.classList.contains(m.k)));
   [...hoursEl.querySelectorAll(".hr")].forEach((h, j) => {
     const bar = h.querySelector("i"), c = m.chance[j];
-    bar.style.height = c + "%";
+    bar.style.height = wxSeen ? c + "%" : 0;
     bar.className = m.storm === j ? "storm" : (c >= 60 ? "hi" : "");
     h.querySelector("em").textContent = m.storm === j ? "storm" : c + "%";
   });
+  const top = Math.max(...m.chance), at = m.chance.indexOf(top);
+  const hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+  $("#peak").textContent = m.storm != null ? `Storm expected around ${hr(4 + m.storm)}.` : `Highest chance of rain: ${top}% around ${hr(4 + at)}.`;
   $("#temp").textContent = m.temp; $("#nowtxt").textContent = m.now;
   $("#adv").textContent = m.adv; $("#advp").textContent = m.advp;
   notif.classList.remove("show");
-  if (m.alert) setTimeout(() => {
+  if (m.alert && wxSeen) setTimeout(() => {
     $("#ntitle").textContent = m.alert[0]; $("#nbody").textContent = m.alert[1];
     notif.classList.add("show");
   }, reduce ? 0 : 350);
@@ -516,19 +587,33 @@ const methods = [
 ];
 const miss = m => { let s = 0, n = 0; m.p.forEach((v, i) => { if (v != null) { s += Math.abs(v - real[i]); n++; } }); return s / n; };
 const best = methods.map(miss).reduce((b, v, i, a) => v < a[b] ? i : b, 0);
-const W = 560, H = 300, L = 36, R = 12, T = 12, B = 30, lo = 30, hi = 100;
+const L = 34, R = 10, T = 12, B = 30, lo = 30, hi = 100;
+let W = 560, H = 300;
 const x = i => L + i * (W - L - R) / (real.length - 1), y = v => T + (hi - v) * (H - T - B) / (hi - lo);
 // A gap where a method had too few past cycles to predict yet
 const pathFor = arr => arr.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`)
   .reduce((acc, pt) => { if (pt) acc[acc.length - 1].push(pt); else if (acc[acc.length - 1].length) acc.push([]); return acc; }, [[]])
   .filter(seg => seg.length).map(seg => "M" + seg.join(" L")).join(" ");
 const chart = $("#chart");
-let g = "";
-for (let v = 40; v <= 100; v += 20) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`;
-labels.forEach((t, i) => { if (t) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--soft)">${t}</text>`; });
-chart.innerHTML = g + `<path d="${pathFor(real)}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>` +
-  `<path id="mline" fill="none" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round"/>`;
-const mline = $("#mline"), list = $("#methods");
+let shownMethod = -1;
+function drawChart() {
+  W = Math.max(280, Math.round(chart.getBoundingClientRect().width) || 560);
+  H = Math.round(W < 480 ? W * .72 : W * .52);
+  chart.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  let g = "";
+  for (let v = 40; v <= 100; v += 20) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="13" fill="var(--soft)">${v}</text>`;
+  labels.forEach((t, i) => { if (t) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="13" fill="var(--soft)">${t}</text>`; });
+  chart.innerHTML = g + `<path id="rline" d="${pathFor(real)}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path id="mline" fill="none" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round"/>`;
+  if (shownMethod >= 0) { const m = methods[shownMethod]; const ml = $("#mline"); ml.setAttribute("d", pathFor(m.p)); ml.setAttribute("stroke", m.color); }
+}
+drawChart();
+let lastW = W;
+window.addEventListener("resize", () => {
+  clearTimeout(drawChart.t);
+  drawChart.t = setTimeout(() => { const w = Math.round(chart.getBoundingClientRect().width); if (w && w !== lastW) { lastW = w; drawChart(); } }, 150);
+});
+const list = $("#methods");
 methods.forEach((m, i) => {
   const b = document.createElement("button");
   b.className = "m"; b.setAttribute("aria-pressed", "false");
@@ -540,13 +625,24 @@ function pickMethod(i) {
   const m = methods[i];
   [...list.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
   // Cross-fade to the chosen method's line
+  shownMethod = i;
+  const mline = $("#mline");
   mline.style.opacity = 0;
-  setTimeout(() => { mline.setAttribute("d", pathFor(m.p)); mline.setAttribute("stroke", m.color); mline.style.opacity = 1; }, reduce ? 0 : 220);
+  setTimeout(() => { const ml = $("#mline"); ml.setAttribute("d", pathFor(m.p)); ml.setAttribute("stroke", m.color); ml.style.opacity = 1; }, reduce ? 0 : 220);
   $("#say").innerHTML = i === best
     ? `<b>${m.name}</b> was off by about ${miss(m).toFixed(1)} kg per cycle, the closest of the five. RubberTap would use it.`
     : `<b>${m.name}</b> was off by about ${miss(m).toFixed(1)} kg per cycle. ${methods[best].name} came closer.`;
 }
 pickMethod(best);
+
+// ---------- sticky bar once the opening is passed ----------
+const dock = $("#dock");
+new IntersectionObserver(([e]) => {
+  const on = !e.isIntersecting;
+  dock.classList.toggle("show", on);
+  dock.setAttribute("aria-hidden", !on);
+  dock.querySelectorAll("a").forEach(a => a.tabIndex = on ? 0 : -1);
+}, {rootMargin: "-80px 0px 0px 0px"}).observe($(".stage"));
 
 // ---------- farm map ----------
 const blocks = {
@@ -573,11 +669,67 @@ if (!reduce && matchMedia("(pointer:fine)").matches) {
   scene.addEventListener("mousemove", e => {
     const r = scene.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
-    land.style.transform = `rotateX(${38 - py * 12}deg) rotateZ(${-8 + px * 10}deg)`;
+    if (hasGsap) gsap.to(land, {rotationX: 38 - py * 12, rotationZ: -8 + px * 10, duration: .8, ease: "power3.out", overwrite: "auto"});
+    else land.style.transform = `rotateX(${38 - py * 12}deg) rotateZ(${-8 + px * 10}deg)`;
   });
-  scene.addEventListener("mouseleave", () => land.style.transform = "");
+  scene.addEventListener("mouseleave", () => hasGsap ? gsap.to(land, {rotationX: 38, rotationZ: -8, duration: 1, ease: "power3.out"}) : land.style.transform = "");
 }
+
+// ---------- motion (GSAP): one entrance, then things move when they come into view ----------
+if (hasGsap) {
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.classList.add("gs");
+  const h1 = $("#h1");
+  h1.innerHTML = h1.textContent.split(" ").map(w => `<span class="w"><span>${w}</span></span>`).join(" ");
+  gsap.set(".in", {opacity: 0, y: 24});
+  gsap.set("#h1 .w>span", {yPercent: 110});
+  gsap.set("#treebox", {y: 40});
+  const tl = gsap.timeline({defaults: {ease: "power3.out"}});
+  tl.to(".top.in", {opacity: 1, y: 0, duration: .6})
+    .to("#h1 .w>span", {yPercent: 0, duration: .9, stagger: .07, ease: "power4.out"}, "-=.3")
+    .to(".stage p.in", {opacity: 1, y: 0, duration: .7}, "-=.55")
+    .to(".stage .btn.in, .stage .meta.in", {opacity: 1, y: 0, duration: .6, stagger: .08}, "-=.45")
+    .to("#treebox", {opacity: 1, y: 0, duration: 1.1, ease: "power2.out", onComplete: tap}, "-=.9");
+
+  // the glow and the tree drift with the pointer (desktop)
+  if (matchMedia("(pointer:fine)").matches) {
+    const open = $("#top");
+    open.addEventListener("mousemove", e => {
+      const px = e.clientX / innerWidth - .5, py = e.clientY / innerHeight - .5;
+      gsap.to("#glow", {x: px * 60, y: py * 30, duration: 1.2, ease: "power2.out"});
+      gsap.to("#tree", {x: px * 14, y: py * 8, duration: 1, ease: "power2.out"});
+    });
+  }
+
+  // section headings rise in
+  gsap.utils.toArray(".head, .qa > h2, .get").forEach(el => {
+    gsap.from(el.children, {opacity: 0, y: 34, duration: .9, stagger: .1, ease: "power3.out",
+      scrollTrigger: {trigger: el, start: "top 85%", once: true}});
+  });
+  // the fifteen days drop in one after another
+  gsap.from(".day", {opacity: 0, y: 26, duration: .6, stagger: .035, ease: "back.out(1.6)", clearProps: "transform",
+    scrollTrigger: {trigger: "#days", start: "top 88%", once: true}});
+  // the rain bars grow when the sky box is seen
+  ScrollTrigger.create({trigger: ".skybox", start: "top 75%", once: true, onEnter: () => { wxSeen = true; pickSky(skyNow); }});
+  gsap.from(".skybox", {opacity: 0, y: 40, scale: .98, duration: 1, ease: "power3.out", clearProps: "transform",
+    scrollTrigger: {trigger: ".skybox", start: "top 90%", once: true}});
+  // the real harvest line draws itself
+  ScrollTrigger.create({trigger: "#chart", start: "top 80%", once: true, onEnter: () => {
+    const r = $("#rline"), len = r.getTotalLength();
+    gsap.fromTo(r, {strokeDasharray: len, strokeDashoffset: len}, {strokeDashoffset: 0, duration: 1.6, ease: "power2.inOut",
+      onComplete: () => r.removeAttribute("style")});
+    gsap.from("#mline", {opacity: 0, duration: .6, delay: 1.2});
+  }});
+  gsap.from(".m", {opacity: 0, x: -20, duration: .6, stagger: .07, ease: "power3.out",
+    scrollTrigger: {trigger: "#methods", start: "top 85%", once: true}});
+  // the farm map unfolds into its tilt
+  gsap.set(land, {rotationX: 38, rotationZ: -8});
+  gsap.from(land, {rotationX: 72, rotationZ: -24, y: 60, opacity: 0, duration: 1.4, ease: "power3.out",
+    scrollTrigger: {trigger: "#scene", start: "top 85%", once: true}});
+  gsap.from("details", {opacity: 0, y: 16, duration: .5, stagger: .06, ease: "power2.out",
+    scrollTrigger: {trigger: ".qa", start: "top 80%", once: true}});
 }
+});
 </script>
 </body>
 </html>

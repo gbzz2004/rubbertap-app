@@ -29,22 +29,28 @@
 <style>
 :root{
   --bark:#2a211c; --bark2:#3a2e26; --latex:#fafaf6; --leaf:#285a48; --sap:#408a71; --mint:#b0e4cc;
-  --cup:#b9803a; --canopy:#eaf0eb; --ink:#16211c; --soft:#4a5a52; --line:#cfdad3; --card:#f7faf8;
+  --cup:#b9803a; --canopy:#eaf0eb; --ink:#16211c; --soft:#4a5a52; --line:#cfdad3; --card:#f7faf8; --raise:#ffffff;
+  /* one radius scale: controls, inner cards, cards, feature panels */
+  --r1:12px; --r2:16px; --r3:20px; --r4:28px;
   --ease:cubic-bezier(.22,.8,.24,1);
 }
-@media (prefers-color-scheme:dark){:root{--canopy:#101915; --ink:#e6eee9; --soft:#a5b7ae; --line:#26372f; --card:#16221d}}
+@media (prefers-color-scheme:dark){:root{--canopy:#101915; --ink:#e6eee9; --soft:#a5b7ae; --line:#26372f; --card:#16221d; --raise:#24342d}}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
 body{background:var(--canopy);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2{text-wrap:balance}
 h1,h2,h3{font-family:"Familjen Grotesk","Work Sans",sans-serif;font-weight:600;letter-spacing:-.015em;line-height:1.08}
 a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
-:focus-visible{outline:3px solid var(--sap);outline-offset:3px;border-radius:6px}
+:focus:not(:focus-visible){outline:none}
+:focus-visible{outline:2px solid var(--sap);outline-offset:3px}
+.open :focus-visible,.dock :focus-visible,.skybox :focus-visible,.get :focus-visible,.foot :focus-visible{outline-color:var(--mint)}
 .wrap{width:min(1140px,100% - 2*max(5vw,18px));margin-inline:auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 28px;border-radius:14px;background:var(--latex);color:var(--bark);font-weight:600;text-decoration:none;border:0;transition:transform .35s var(--ease),background-color .35s var(--ease)}
-.btn:hover{transform:translateY(-2px);background:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:var(--r1);background:var(--latex);color:var(--bark);font-weight:600;text-decoration:none;border:0;transition:transform .35s var(--ease),background-color .35s var(--ease)}
+.btn.ghost{background:rgba(250,250,246,.08);color:var(--latex)}
+@media (hover:hover){.btn:hover{transform:translateY(-2px);background:#fff}.btn.ghost:hover{background:rgba(250,250,246,.15)}}
 .btn:active{transform:translateY(0) scale(.98)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
 
 /* ---------- opening: the tapped tree ---------- */
 .open{background:var(--bark);color:var(--latex);position:relative;overflow:hidden}
@@ -57,35 +63,41 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dock .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px;height:64px}
 .dock .brand{font-size:18px}.dock .brand img{width:28px;height:28px;border-radius:8px}
 .dock nav{display:flex;gap:24px;font-size:15px;margin-left:auto}
-.dock nav a{text-decoration:none;color:#cbbfb5;transition:color .3s}.dock nav a:hover{color:var(--latex)}
-.btn.sm{min-height:44px;padding:0 18px;border-radius:12px;font-size:15px}
-section[id]{scroll-margin-top:72px}
+.dock nav a{text-decoration:none;color:#cbbfb5;transition:color .3s}
+.top nav a,.dock nav a{position:relative;padding-block:6px}
+.top nav a::after,.dock nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;border-radius:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+@media (hover:hover){.top nav a:hover,.dock nav a:hover{color:var(--latex)}.top nav a:hover::after,.dock nav a:hover::after{transform:scaleX(1)}}
+.dock nav a[aria-current]{color:var(--latex)}
+.dock nav a[aria-current]::after{transform:scaleX(1)}
+.btn.sm{min-height:44px;padding:0 18px;border-radius:var(--r1);font-size:15px}
 .top{display:flex;align-items:center;justify-content:space-between;padding-block:22px;position:relative;z-index:2}
 .brand{display:flex;align-items:center;gap:10px;font:600 21px "Familjen Grotesk",sans-serif;text-decoration:none}
 .brand img{width:34px;height:34px;border-radius:9px}
-.top nav{display:flex;gap:26px;font-size:15px}
+.top nav{display:flex;gap:26px;font-size:15px;margin-left:auto;margin-right:26px}
 .top nav a{text-decoration:none;color:#cbbfb5;transition:color .3s}
-.top .btn.sm{display:none}
-.top nav a:hover{color:var(--latex)}
 .stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:30px;min-height:min(84svh,760px);padding-bottom:40px;position:relative;z-index:1}
 .stage h1{font-size:clamp(42px,6.4vw,82px);max-width:9.5em}
 .stage p{color:#d8cec5;font-size:19px;max-width:30em;margin:22px 0 34px}
+#glow,#tree{will-change:transform}
 .meta{margin-top:16px;font-size:14px;color:#b4a79b}
-.tree{position:relative;justify-self:center;width:min(440px,100%)}
-.tree svg{width:100%;height:auto;display:block;cursor:pointer}
-.readout{position:relative;margin:-30px auto 0;width:max-content;background:rgba(250,250,246,.08);border:1px solid rgba(250,250,246,.16);backdrop-filter:blur(6px);border-radius:16px;padding:14px 18px;min-width:180px;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.tree{position:relative;justify-self:center;width:min(400px,100%)}
+/* the trunk fades in at the top and out at the bottom instead of being cut off */
+.tree svg{width:100%;height:auto;display:block;cursor:pointer;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 87%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 12%,#000 87%,transparent 100%)}
+.readout{position:relative;margin:2px auto 0;width:max-content;background:rgba(250,250,246,.07);border:1px solid rgba(250,250,246,.13);border-radius:var(--r2);padding:14px 20px;min-width:190px;transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .readout.wait{opacity:0;transform:translateY(10px)}
 .readout small{display:block;color:#cbbfb5;font-size:13px}
 .readout b{font:600 40px "Familjen Grotesk",sans-serif;letter-spacing:-.02em}
-.hint{text-align:center;margin-top:12px;font-size:13px;color:#a8998c}
+.replay{display:flex;align-items:center;gap:8px;margin:10px auto 0;min-height:44px;padding:0 14px;border:0;border-radius:var(--r1);background:transparent;color:#b9ab9e;font-size:14px;transition:background-color .3s var(--ease),color .3s var(--ease)}
+.replay svg{width:16px;height:16px;flex:none}
+@media (hover:hover){.replay:hover{background:rgba(250,250,246,.07);color:var(--latex)}}
 #cut{stroke-dasharray:420;stroke-dashoffset:420}
 .drop{opacity:0}
 
 /* ---------- sections ---------- */
 section{padding-block:clamp(48px,7vw,96px)}
-.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 48px;align-items:end;margin-bottom:clamp(28px,4vw,44px)}
+.head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:16px 56px;align-items:start;margin-bottom:clamp(28px,4vw,44px)}
 .head h2{font-size:clamp(32px,4.2vw,52px)}
-.head p{color:var(--soft);max-width:34em}
+.head p{color:var(--soft);max-width:34em;padding-top:6px}
 
 /* cycle */
 .days{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px}
@@ -93,12 +105,12 @@ section{padding-block:clamp(48px,7vw,96px)}
 .day span{font:600 18px "Familjen Grotesk",sans-serif}
 .day i{width:8px;height:8px;border-radius:50%;background:var(--sap)}
 .day.b i{background:var(--cup)}
-.day:hover{transform:translateY(-4px)}
+@media (hover:hover){.day:hover{transform:translateY(-4px)}}
 .day[aria-pressed=true]{background:var(--leaf);color:#fff;transform:translateY(-6px)}
 .day.b[aria-pressed=true]{background:#8a5c26}
 .day[aria-pressed=true] i{background:#fff}
 .weigh::after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5}
-.dayinfo{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--card);border-radius:18px;padding:22px 26px;min-height:104px}
+.dayinfo{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center;background:var(--card);border-radius:var(--r3);padding:22px 26px;min-height:104px}
 .wx{width:58px;height:58px}
 .dayinfo h3{font-size:24px}
 .dayinfo p{color:var(--soft);font-size:15px}
@@ -106,21 +118,24 @@ section{padding-block:clamp(48px,7vw,96px)}
 .kg small{display:block;font:400 13px "Work Sans",sans-serif;color:var(--soft)}
 .fade{animation:swap .45s var(--ease)}
 @keyframes swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.keyrow{display:flex;gap:22px;margin-top:14px;font-size:14px;color:var(--soft);flex-wrap:wrap}
-.keyrow i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.keyrow{display:flex;gap:8px 24px;margin-top:16px;font-size:14px;color:var(--soft);flex-wrap:wrap;align-items:center}
+.keyrow span{display:inline-flex;align-items:center;gap:8px}
+.keyrow i{display:inline-block;width:9px;height:9px;border-radius:50%}
+.keyrow .wd{width:15px;height:19px;border-radius:5px;background:var(--raise);box-shadow:0 0 0 1px var(--line);position:relative}
+.keyrow .wd::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.6}
 
 /* weather */
 .wxgrid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:44px;align-items:start}
-.wxnote{max-width:62em;margin-top:14px}
 .peak{display:none;margin-top:12px;font-size:14px;color:rgba(255,255,255,.9)}
 .skies{display:flex;flex-direction:column;gap:6px;margin-top:24px}
 .sky-btn{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:transparent;border:0;border-radius:12px;padding:10px 14px;transition:background-color .35s var(--ease)}
 .sky-btn svg{width:36px;height:36px}
 .sky-btn small{display:block;color:var(--soft);font-size:14px}
 .sky-btn .short{display:none}
-.sky-btn:hover,.sky-btn[aria-pressed=true]{background:var(--card)}
-.sky-btn[aria-pressed=true] b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-.skybox{position:relative;border-radius:26px;overflow:hidden;color:#fff;padding:26px;min-height:380px;isolation:isolate}
+.sky-btn{transition:background-color .35s var(--ease),box-shadow .35s var(--ease)}
+@media (hover:hover){.sky-btn:hover{background:var(--card)}}
+.sky-btn[aria-pressed=true]{background:var(--card);box-shadow:inset 3px 0 0 var(--sap)}
+.skybox{position:relative;border-radius:var(--r4);overflow:hidden;color:#fff;padding:26px;min-height:380px;isolation:isolate}
 .skybox .bg{position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .9s var(--ease)}
 .skybox .bg.on{opacity:1}
 .bg.dry{background:linear-gradient(160deg,#2c6d96 0%,#6aa8c8 60%,#c9dfc3 100%)}
@@ -129,7 +144,7 @@ section{padding-block:clamp(48px,7vw,96px)}
 .now{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .now b{font:600 52px "Familjen Grotesk",sans-serif;letter-spacing:-.02em;line-height:1}
 .now p{color:rgba(255,255,255,.85);font-size:15px;margin-top:6px}
-.notif{background:rgba(255,255,255,.94);color:#1b2420;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;max-width:300px;font-size:14px;transform:translateY(-10px);opacity:0;transition:transform .5s var(--ease),opacity .5s var(--ease)}
+.notif{background:rgba(255,255,255,.94);color:#1b2420;border-radius:var(--r2);padding:12px 14px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;max-width:300px;font-size:14px;transform:translateY(-10px);opacity:0;transition:transform .5s var(--ease),opacity .5s var(--ease)}
 .notif.show{transform:none;opacity:1}
 .notif img{width:30px;height:30px;border-radius:8px}
 .notif b{display:block;font-size:14.5px}
@@ -137,48 +152,57 @@ section{padding-block:clamp(48px,7vw,96px)}
 .band{position:absolute;left:0;top:-8px;height:calc(100% + 16px);width:calc((100% - 44px) / 12 * 8 + 28px);border:1.5px dashed rgba(255,255,255,.55);border-radius:12px;pointer-events:none}
 .band span{position:absolute;top:-24px;left:8px;font-size:12.5px;color:rgba(255,255,255,.9)}
 .hr{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.85)}
-.bar{width:100%;max-width:22px;height:90px;background:rgba(255,255,255,.14);border-radius:7px;position:relative;overflow:hidden}
+.bar{width:100%;max-width:22px;height:90px;background:rgba(255,255,255,.14);border-radius:7px;position:relative;overflow:hidden;contain:layout paint}
 .bar i{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(255,255,255,.85);border-radius:7px;transition:height .7s var(--ease)}
 .bar i.hi{background:#9fd3ff}
 .bar i.storm{background:#f3c76b}
 .hr em{font-style:normal;font-size:11.5px}
-.advice{margin-top:22px;background:rgba(0,0,0,.18);border-radius:16px;padding:14px 16px}
+.advice{margin-top:22px;background:rgba(0,0,0,.18);border-radius:var(--r2);padding:14px 16px}
 .advice b{font-family:"Familjen Grotesk",sans-serif;font-size:19px}
 .advice p{color:rgba(255,255,255,.88);font-size:15px}
 
 /* forecast */
 .fc{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:44px;align-items:center}
 .methods{display:flex;flex-direction:column;gap:6px}
-.m{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:transparent;border:0;border-radius:12px;padding:12px 14px;transition:background-color .35s var(--ease)}
-.m:hover,.m[aria-pressed=true]{background:var(--card)}
+.m{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:transparent;border:0;border-radius:var(--r1);padding:12px 16px;transition:background-color .35s var(--ease),box-shadow .35s var(--ease)}
+@media (hover:hover){.m:hover{background:var(--card)}}
+.m[aria-pressed=true]{background:var(--card);box-shadow:inset 3px 0 0 var(--c,var(--sap))}
 .m i{width:12px;height:12px;border-radius:50%}
 .m em{font-style:normal;color:var(--soft);font-size:14px}
-.m[aria-pressed=true] b{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
-.chart{background:var(--card);border-radius:22px;padding:22px}
-.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart{background:var(--card);border-radius:var(--r4);padding:22px 24px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin-bottom:10px;font-size:14px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend svg{flex:none}
+#chart{width:100%;height:auto;display:block;overflow:visible}
 #mline{transition:opacity .3s var(--ease)}
 .say{margin-top:14px;font-size:16px}
 .say b{font-family:"Familjen Grotesk",sans-serif}
-.fine{font-size:13px;color:var(--soft);margin-top:6px}
 
 /* map */
-.mapbox{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:40px;align-items:center}
-.scene{perspective:1100px;padding:10px}
-.land{transform:rotateX(38deg) rotateZ(-8deg);transform-style:preserve-3d;transition:transform .8s var(--ease);border-radius:26px;background:#20402f;box-shadow:0 40px 60px -30px rgba(0,0,0,.45)}
-.land svg{width:100%;height:auto;display:block;border-radius:26px}
+.mapbox{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:80px;align-items:center}
+.scene{perspective:1100px;padding:10px 28px 10px 0}
+.land{transform:rotateX(38deg) rotateZ(-8deg);transform-style:preserve-3d;transition:transform .8s var(--ease);border-radius:var(--r4);background:#20402f;box-shadow:0 40px 60px -30px rgba(0,0,0,.45)}
+.land svg{width:100%;height:auto;display:block;border-radius:var(--r4)}
 .gs .land{transition:none}
-.blk{cursor:pointer;transition:transform .5s var(--ease),filter .5s var(--ease)}
-.blk:hover,.blk.on{transform:translateY(-10px);filter:drop-shadow(0 14px 10px rgba(0,0,0,.45))}
+.blk{cursor:pointer;transition:transform .5s var(--ease)}
+.blk.on{transform:translateY(-10px);filter:drop-shadow(0 14px 10px rgba(0,0,0,.45))}
+@media (hover:hover){.blk:hover{transform:translateY(-10px);filter:drop-shadow(0 14px 10px rgba(0,0,0,.45))}}
+/* a map block never shows the browser's box ring; with the keyboard its edge brightens */
+.blk:focus{outline:none}
+.blk:focus-visible polygon{stroke:#fff;stroke-width:4}
+.bkg{font:600 46px "Familjen Grotesk",sans-serif;letter-spacing:-.02em}
 .blkinfo h3{font-size:30px;margin-bottom:6px}
 .status{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:6px 12px;border-radius:10px;background:var(--card);margin:10px 0 14px}
 .status i{width:9px;height:9px;border-radius:50%}
 .blkinfo p{color:var(--soft)}
-.switch{display:flex;gap:6px;margin-top:22px}
-.switch button{border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:10px 16px;min-height:44px;transition:all .35s var(--ease)}
-.switch button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--canopy)}
+/* two-way switch: the chosen block sits on a raised tile, no borders */
+.switch{display:inline-flex;gap:4px;margin-top:24px;padding:4px;border-radius:14px;background:var(--card)}
+.switch button{border:0;background:transparent;color:var(--soft);font-weight:600;border-radius:10px;padding:0 20px;min-height:44px;transition:background-color .3s var(--ease),color .3s var(--ease),box-shadow .3s var(--ease)}
+@media (hover:hover){.switch button:hover{color:var(--ink)}}
+.switch button[aria-pressed=true]{background:var(--raise);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.06)}
 
 /* download */
-.get{background:var(--leaf);color:#fff;border-radius:30px;padding:clamp(30px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+.get{background:var(--leaf);color:#fff;border-radius:var(--r4);padding:clamp(30px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
 .get h2{font-size:clamp(34px,4.4vw,56px)}
 .get p{color:#d9ece3;margin:14px 0 28px}
 .get ol{list-style:none;padding:0;counter-reset:n;display:grid;gap:14px}
@@ -199,7 +223,14 @@ details[open] summary span::after{transform:rotate(0)}
 .ans p{color:var(--soft);padding-bottom:20px;max-width:38em}
 details[open] .ans{animation:swap .45s var(--ease)}
 
-footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot{background:var(--bark);color:#cbbfb5;padding-block:56px 40px;font-size:14px}
+.foot .brand{color:var(--latex)}
+.foot-top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot nav{display:flex;gap:8px 26px;flex-wrap:wrap;font-size:15px}
+.foot nav a{text-decoration:none;color:#cbbfb5;transition:color .3s}
+@media (hover:hover){.foot nav a:hover{color:var(--latex)}}
+.foot-note{margin:28px 0 24px;max-width:60em;color:#a8998c}
+.foot-legal{display:flex;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding-top:20px;border-top:1px solid rgba(250,250,246,.1);color:#a8998c}
 
 @media (max-width:860px){
   .stage,.head,.fc,.mapbox,.get,.qa,.wxgrid{grid-template-columns:minmax(0,1fr)}
@@ -211,7 +242,7 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
   .tree{width:min(220px,64%)}
   .readout{margin-top:-24px}
   .readout b{font-size:32px}
-  .days{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .days{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
   .day{border-radius:10px}
   .dayinfo{grid-template-columns:auto minmax(0,1fr);gap:8px 16px;padding:18px}
   .dayinfo .wx{width:44px;height:44px}
@@ -223,9 +254,8 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
   .sky-btn small,.sky-btn .long{display:none}
   .sky-btn .short{display:inline}
   .sky-btn b{font-size:15px;line-height:1.25}
-  .sky-btn[aria-pressed=true]{background:var(--leaf);color:#fff}
-  .sky-btn[aria-pressed=true] b{text-decoration:none}
-  .skybox{padding:20px;min-height:0;border-radius:22px}
+  .sky-btn[aria-pressed=true]{background:var(--leaf);color:#fff;box-shadow:none}
+  .skybox{padding:20px;min-height:0;border-radius:var(--r3)}
   .now{flex-direction:column}.notif{max-width:none}
   #temp{font-size:44px}
   .hours{margin-top:34px}
@@ -243,6 +273,8 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
   .scene{padding:0 4%}
   .land text{font-size:24px}
   .get .btn{width:100%}
+  .ctas .btn{flex:1 1 auto}
+  .foot-top{flex-direction:column;align-items:flex-start}
   .qa{gap:12px}
   summary{font-size:17px}
 }
@@ -255,31 +287,34 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
 
 <div class="dock" id="dock" aria-hidden="true">
   <div class="wrap">
-    <a class="brand" href="#" tabindex="-1"><img src="icon.png" alt="">RubberTap</a>
+    <a class="brand" href="#top" tabindex="-1"><img src="icon.png" alt="">RubberTap</a>
     <nav><a href="#cycle" tabindex="-1">The cycle</a><a href="#weather" tabindex="-1">Weather</a><a href="#forecast" tabindex="-1">Forecast</a><a href="#map" tabindex="-1">Farm map</a></nav>
-    <a class="btn sm dl-link" href="https://aettvojcgrpqrvwlrure.supabase.co/storage/v1/object/public/releases/RubberTap-1.0.14-arm64.apk" tabindex="-1">Download</a>
+    <a class="btn sm dl-link" href="https://aettvojcgrpqrvwlrure.supabase.co/storage/v1/object/public/releases/RubberTap-1.0.15-arm64.apk" tabindex="-1">Download</a>
   </div>
 </div>
 
 <div class="open" id="top">
   <div class="glow" id="glow"></div>
   <div class="wrap top in">
-    <a class="brand" href="#"><img src="icon.png" alt="">RubberTap</a>
-    <nav><a href="#cycle">The cycle</a><a href="#weather">Weather</a><a href="#forecast">Forecast</a><a href="#map">Farm map</a><a href="#get">Download</a></nav>
+    <a class="brand" href="#top"><img src="icon.png" alt="">RubberTap</a>
+    <nav><a href="#cycle">The cycle</a><a href="#weather">Weather</a><a href="#forecast">Forecast</a><a href="#map">Farm map</a></nav>
     <a class="btn sm" href="#get">Download</a>
   </div>
   <div class="wrap stage">
     <div class="copy">
       <h1 id="h1">Know the harvest before the 15th.</h1>
       <p class="in">RubberTap keeps each block's harvest, forecasts the next 15-day cycle with machine learning, and tells you which block to tap tomorrow.</p>
-      <a class="btn dl-link in" href="https://aettvojcgrpqrvwlrure.supabase.co/storage/v1/object/public/releases/RubberTap-1.0.14-arm64.apk">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
-        Download for Android</a>
-      <div class="meta in"><span class="ver">Version 1.0.14</span>, free, for Android 7.0 or newer</div>
+      <div class="ctas">
+        <a class="btn dl-link in" href="https://aettvojcgrpqrvwlrure.supabase.co/storage/v1/object/public/releases/RubberTap-1.0.15-arm64.apk">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
+          Download for Android</a>
+        <a class="btn ghost in" href="#cycle">See how it works</a>
+      </div>
+      <div class="meta in"><span class="ver">Version 1.0.15</span>, free, for Android 7.0 or newer</div>
     </div>
 
     <div class="tree in" id="treebox">
-      <svg id="tree" viewBox="0 0 400 520" role="button" tabindex="0" aria-label="Tap the tree to fill the cup again">
+      <svg id="tree" viewBox="0 0 400 560" role="button" tabindex="0" aria-label="Tap the tree to fill the cup again">
         <defs>
           <linearGradient id="trunk" x1="0" x2="1">
             <stop offset="0" stop-color="#4a3a2f"/><stop offset=".5" stop-color="#6b5444"/><stop offset="1" stop-color="#3b2e25"/>
@@ -287,7 +322,7 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
           <linearGradient id="milk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ecebe2"/></linearGradient>
           <clipPath id="cupclip"><path d="M230 402 Q234 476 282 480 Q330 476 334 402 Z"/></clipPath>
         </defs>
-        <path d="M140 0 C132 160 128 330 116 520 L300 520 C284 330 276 160 268 0 Z" fill="url(#trunk)"/>
+        <path d="M140 0 C132 160 128 330 113 560 L303 560 C284 330 276 160 268 0 Z" fill="url(#trunk)"/>
         <g stroke="#2f241d" stroke-width="2" fill="none" opacity=".55">
           <path d="M160 0 C156 120 158 240 150 380"/><path d="M190 20 C188 140 192 260 186 420"/>
           <path d="M224 0 C226 150 222 300 228 500"/><path d="M252 30 C256 160 252 300 262 460"/>
@@ -308,7 +343,7 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
         <circle class="drop" cx="286" cy="334" r="5" fill="#fff"/>
       </svg>
       <div class="readout wait" id="readout"><small>Block A, next 15 days</small><b id="count">0.0 kg</b></div>
-      <div class="hint">Tap the tree to collect again</div>
+      <button class="replay" id="replay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Collect again</button>
     </div>
   </div>
 </div>
@@ -317,17 +352,17 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
 <section id="cycle" class="wrap">
   <div class="head">
     <h2>Fifteen days, two blocks, one total.</h2>
-    <p>Block A is tapped on odd days and Block B on even days and the 15th. Pick a day to see what the plan expects and why.</p>
+    <p>Block A is tapped on odd days and Block B on even days and the 15th. Pick a day in this example cycle to see what the plan expects and why.</p>
   </div>
   <div class="days" id="days" role="group" aria-label="Days of the cycle"></div>
   <div class="dayinfo" id="dayinfo" aria-live="polite"></div>
-  <div class="keyrow"><span><i style="background:var(--sap)"></i>Block A</span><span><i style="background:var(--cup)"></i>Block B</span><span>The small corner dot marks weigh day</span><span>Sample plan for illustration</span></div>
+  <div class="keyrow"><span><i style="background:var(--sap)"></i>Block A</span><span><i style="background:var(--cup)"></i>Block B</span><span><i class="wd"></i>Weigh day</span></div>
 </section>
 
 <section id="weather" class="wrap">
   <div class="head">
     <h2>Read the sky before the knife.</h2>
-    <p>Rain thins the latex and washes the cups, so the morning decides the harvest. The app reads the hourly forecast, gives advice for the 4 to 11 AM tapping window, and alerts the phone when rain is coming. Pick a morning.</p>
+    <p>Rain thins the latex and washes the cups, so the morning decides the harvest. The app reads the hourly forecast, gives advice for the 4 to 11 AM tapping window, and alerts the phone when rain is coming. Pick an example morning.</p>
   </div>
   <div class="wxgrid">
     <div class="skies" id="skies" role="group" aria-label="Choose a morning"></div>
@@ -342,7 +377,6 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
       <div class="advice"><b id="adv"></b><p id="advp"></p></div>
     </div>
   </div>
-  <p class="fine wxnote">Example mornings. In the app the forecast comes from Open-Meteo for the farm's location, and alerts follow the same rules: storms, rain now, a 60% or higher chance, or 30% during the day, never repeated within 3 hours.</p>
 </section>
 
 <section id="forecast" class="wrap">
@@ -353,9 +387,12 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
   <div class="fc">
     <div class="methods" id="methods" role="group" aria-label="Forecast method"></div>
     <div class="chart">
+      <div class="legend" aria-hidden="true">
+        <span><svg width="26" height="6"><line x1="2" y1="3" x2="24" y2="3" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>Real harvest</span>
+        <span><svg width="26" height="6"><line id="lgline" x1="2" y1="3" x2="24" y2="3" stroke="#c94a5a" stroke-width="3" stroke-dasharray="7 6"/></svg><span id="lgname">Decision forest</span></span>
+      </div>
       <svg id="chart" viewBox="0 0 560 300" role="img" aria-label="Real harvest and the chosen method's predictions"></svg>
       <div class="say" id="say" aria-live="polite"></div>
-      <div class="fine">Solid line: the real harvest. Sample numbers, in kg per cycle.</div>
     </div>
   </div>
 </section>
@@ -390,7 +427,10 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
         </svg>
       </div>
     </div>
-    <div class="blkinfo" id="blkinfo" aria-live="polite"></div>
+    <div class="blkinfo">
+      <div id="blkbody" aria-live="polite"></div>
+      <div class="switch" role="group" aria-label="Choose a block"><button type="button" data-k="A" aria-pressed="true">Block A</button><button type="button" data-k="B" aria-pressed="false">Block B</button></div>
+    </div>
   </div>
 </section>
 
@@ -399,10 +439,10 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
     <div>
       <h2>Put it on the farm phone.</h2>
       <p>Free, no sign-up. Records save even without signal, and the app tells you when a new version is ready.</p>
-      <a class="btn dl-link" href="https://aettvojcgrpqrvwlrure.supabase.co/storage/v1/object/public/releases/RubberTap-1.0.14-arm64.apk">
+      <a class="btn dl-link" href="https://aettvojcgrpqrvwlrure.supabase.co/storage/v1/object/public/releases/RubberTap-1.0.15-arm64.apk">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>
         Download RubberTap</a>
-      <div class="meta"><span class="ver">Version 1.0.14</span>, for Android 7.0 or newer</div>
+      <div class="meta"><span class="ver">Version 1.0.15</span>, for Android 7.0 or newer</div>
     </div>
     <ol>
       <li>Tap Download on your Android phone.</li>
@@ -419,13 +459,23 @@ footer{padding-block:40px 60px;color:var(--soft);font-size:14px;display:flex;jus
     <details><summary>Is it free?<span></span></summary><div class="ans"><p>Yes. No payment, no ads and no account.</p></div></details>
     <details><summary>What if there's no signal at the farm?<span></span></summary><div class="ans"><p>Harvests you save wait on the phone and are sent the next time there is internet. Forecasts and weather update once you're back online.</p></div></details>
     <details><summary>How is the forecast made?<span></span></summary><div class="ans"><p>SARIMA, LSTM, SARIMA+LSTM, SARIMA+LightGBM and Random Forest are trained on the farm's past cycles and tested on the most recent ones. The closest becomes the forecast. This runs automatically every morning.</p></div></details>
+    <details><summary>When does it send a rain alert?<span></span></summary><div class="ans"><p>When a thunderstorm is happening or expected in the next 12 hours, when it is raining at the farm, when the chance of rain in the next 12 hours is 60% or more, or 30% or more between 4 AM and 8 PM. The same alert is not sent again within 3 hours.</p></div></details>
     <details><summary>Where does the weather come from?<span></span></summary><div class="ans"><p>From Open-Meteo, a free weather service. It is an estimate for the area, so treat it as a guide.</p></div></details>
     <details><summary>Is it on the Play Store?<span></span></summary><div class="ans"><p>Not yet. Download it here; the app checks for new versions by itself.</p></div></details>
   </div>
 </section>
 </main>
 
-<footer class="wrap"><span>RubberTap is a university thesis project on rubber yield forecasting, GIS and machine learning.</span><span>Weather data by Open-Meteo</span></footer>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="brand" href="#top"><img src="icon.png" alt="">RubberTap</a>
+      <nav aria-label="Footer"><a href="#cycle">The cycle</a><a href="#weather">Weather</a><a href="#forecast">Forecast</a><a href="#map">Farm map</a><a href="#get">Download</a><a href="#questions">Questions</a></nav>
+    </div>
+    <p class="foot-note">The plans, mornings, forecasts and map on this page are examples of how the app works. In the app they come from the farm's own harvest records and from Open-Meteo weather.</p>
+    <div class="foot-legal"><span>© 2026 RubberTap, a university thesis project on rubber yield forecasting, GIS and machine learning.</span><span>Weather data by Open-Meteo</span></div>
+  </div>
+</footer>
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -478,6 +528,7 @@ async function tap() {
 const tree = $("#tree");
 tree.addEventListener("click", tap);
 tree.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(); } });
+$("#replay").addEventListener("click", tap);
 const hasGsap = !!(window.gsap && window.ScrollTrigger) && !reduce;
 if (!hasGsap) { document.documentElement.classList.remove("js"); setTimeout(tap, 400); }
 
@@ -616,7 +667,7 @@ window.addEventListener("resize", () => {
 const list = $("#methods");
 methods.forEach((m, i) => {
   const b = document.createElement("button");
-  b.className = "m"; b.setAttribute("aria-pressed", "false");
+  b.className = "m"; b.setAttribute("aria-pressed", "false"); b.style.setProperty("--c", m.color);
   b.innerHTML = `<i style="background:${m.color}"></i><span><b>${m.name}</b><br><em>${m.tech}</em></span><em>±${miss(m).toFixed(1)} kg</em>`;
   b.addEventListener("click", () => pickMethod(i));
   list.appendChild(b);
@@ -629,6 +680,7 @@ function pickMethod(i) {
   const mline = $("#mline");
   mline.style.opacity = 0;
   setTimeout(() => { const ml = $("#mline"); ml.setAttribute("d", pathFor(m.p)); ml.setAttribute("stroke", m.color); ml.style.opacity = 1; }, reduce ? 0 : 220);
+  $("#lgline").setAttribute("stroke", m.color); $("#lgname").textContent = m.name;
   $("#say").innerHTML = i === best
     ? `<b>${m.name}</b> was off by about ${miss(m).toFixed(1)} kg per cycle, the closest of the five. RubberTap would use it.`
     : `<b>${m.name}</b> was off by about ${miss(m).toFixed(1)} kg per cycle. ${methods[best].name} came closer.`;
@@ -648,36 +700,58 @@ new IntersectionObserver(([e]) => {
 const blocks = {
   A:{name:"Block A", kg:"56.8 kg", status:"Normal", color:"#408a71", text:"About the same as its usual cycle. Tapped on the odd days of each cycle."},
   B:{name:"Block B", kg:"41.9 kg", status:"Below usual", color:"#b9803a", text:"Lower than its usual cycle, worth a look at the trees. Tapped on even days and the 15th."}};
-const binfo = $("#blkinfo");
+const binfo = $("#blkbody"), switches = [...document.querySelectorAll(".switch button")];
 let shownBlock = "";
 function pickBlock(k) {
   if (k === shownBlock) return; shownBlock = k;
   document.querySelectorAll(".blk").forEach(e => e.classList.toggle("on", e.dataset.b === k));
+  switches.forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.k === k));
   const b = blocks[k];
-  binfo.innerHTML = `<div class="fade"><h3>${b.name}</h3><div style="font:600 46px 'Familjen Grotesk',sans-serif;letter-spacing:-.02em">${b.kg}</div><div class="status"><i style="background:${b.color}"></i>${b.status}</div><p>${b.text}</p></div><div class="switch"><button aria-pressed="${k === "A"}" data-k="A">Block A</button><button aria-pressed="${k === "B"}" data-k="B">Block B</button></div><p class="fine" style="margin-top:14px">Illustration. The app shows the real blocks on a satellite map.</p>`;
-  binfo.querySelectorAll(".switch button").forEach(btn => btn.addEventListener("click", () => pickBlock(btn.dataset.k)));
+  binfo.innerHTML = `<div class="fade"><h3>${b.name}</h3><div class="bkg">${b.kg}</div><div class="status"><i style="background:${b.color}"></i>${b.status}</div><p>${b.text}</p></div>`;
 }
+switches.forEach(btn => btn.addEventListener("click", () => pickBlock(btn.dataset.k)));
 document.querySelectorAll(".blk").forEach(e => {
   e.addEventListener("mouseenter", () => pickBlock(e.dataset.b));
   e.addEventListener("click", () => pickBlock(e.dataset.b));
   e.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pickBlock(ev.currentTarget.dataset.b); } });
 });
 pickBlock("A");
-// The land tilts gently toward the pointer
+// The land tilts gently toward the pointer (after it has unfolded)
 const scene = $("#scene"), land = $("#land");
+let landReady = !hasGsap, tiltX = null, tiltZ = null;
+function tilt(rx, rz) {
+  if (!landReady) return;
+  if (!hasGsap) { land.style.transform = `rotateX(${rx}deg) rotateZ(${rz}deg)`; return; }
+  if (!tiltX) {
+    tiltX = gsap.quickTo(land, "rotationX", {duration: .9, ease: "power3.out"});
+    tiltZ = gsap.quickTo(land, "rotationZ", {duration: .9, ease: "power3.out"});
+  }
+  tiltX(rx); tiltZ(rz);
+}
 if (!reduce && matchMedia("(pointer:fine)").matches) {
   scene.addEventListener("mousemove", e => {
     const r = scene.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
-    if (hasGsap) gsap.to(land, {rotationX: 38 - py * 12, rotationZ: -8 + px * 10, duration: .8, ease: "power3.out", overwrite: "auto"});
-    else land.style.transform = `rotateX(${38 - py * 12}deg) rotateZ(${-8 + px * 10}deg)`;
+    tilt(38 - py * 12, -8 + px * 10);
   });
-  scene.addEventListener("mouseleave", () => hasGsap ? gsap.to(land, {rotationX: 38, rotationZ: -8, duration: 1, ease: "power3.out"}) : land.style.transform = "");
+  scene.addEventListener("mouseleave", () => tilt(38, -8));
 }
+
+// The sticky bar underlines the section being read
+const spyLinks = [...document.querySelectorAll(".dock nav a")];
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    spyLinks.forEach(a => a.getAttribute("href") === "#" + en.target.id ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+  });
+}, {rootMargin: "-45% 0px -50% 0px"});
+["cycle", "weather", "forecast", "map", "get", "questions"].forEach(id => spy.observe(document.getElementById(id)));
 
 // ---------- motion (GSAP): one entrance, then things move when they come into view ----------
 if (hasGsap) {
   gsap.registerPlugin(ScrollTrigger);
+  // the address bar sliding on phones must not restart anything
+  ScrollTrigger.config({ignoreMobileResize: true});
   document.documentElement.classList.add("gs");
   const h1 = $("#h1");
   h1.innerHTML = h1.textContent.split(" ").map(w => `<span class="w"><span>${w}</span></span>`).join(" ");
@@ -694,10 +768,11 @@ if (hasGsap) {
   // the glow and the tree drift with the pointer (desktop)
   if (matchMedia("(pointer:fine)").matches) {
     const open = $("#top");
+    const gx = gsap.quickTo("#glow", "x", {duration: 1.2, ease: "power2.out"}), gy = gsap.quickTo("#glow", "y", {duration: 1.2, ease: "power2.out"});
+    const tx = gsap.quickTo("#tree", "x", {duration: 1, ease: "power2.out"}), ty = gsap.quickTo("#tree", "y", {duration: 1, ease: "power2.out"});
     open.addEventListener("mousemove", e => {
       const px = e.clientX / innerWidth - .5, py = e.clientY / innerHeight - .5;
-      gsap.to("#glow", {x: px * 60, y: py * 30, duration: 1.2, ease: "power2.out"});
-      gsap.to("#tree", {x: px * 14, y: py * 8, duration: 1, ease: "power2.out"});
+      gx(px * 60); gy(py * 30); tx(px * 14); ty(py * 8);
     });
   }
 
@@ -720,11 +795,12 @@ if (hasGsap) {
       onComplete: () => r.removeAttribute("style")});
     gsap.from("#mline", {opacity: 0, duration: .6, delay: 1.2});
   }});
-  gsap.from(".m", {opacity: 0, x: -20, duration: .6, stagger: .07, ease: "power3.out",
+  gsap.from(".m", {opacity: 0, x: -20, duration: .6, stagger: .07, ease: "power3.out", clearProps: "transform",
     scrollTrigger: {trigger: "#methods", start: "top 85%", once: true}});
   // the farm map unfolds into its tilt
   gsap.set(land, {rotationX: 38, rotationZ: -8});
   gsap.from(land, {rotationX: 72, rotationZ: -24, y: 60, opacity: 0, duration: 1.4, ease: "power3.out",
+    onComplete: () => { landReady = true; },
     scrollTrigger: {trigger: "#scene", start: "top 85%", once: true}});
   gsap.from("details", {opacity: 0, y: 16, duration: .5, stagger: .06, ease: "power2.out",
     scrollTrigger: {trigger: ".qa", start: "top 80%", once: true}});
